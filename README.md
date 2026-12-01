@@ -119,4 +119,4 @@ Kaggle에서 실제로 부딪힌 문제와 해결 방법입니다.
   - [XTTS-v2](https://huggingface.co/coqui/XTTS-v2): Coqui Public Model License (비상업용)
   - KSS 데이터셋: CC BY-NC-SA 4.0 (비상업용)
 - `samples/`의 음성은 MeloTTS 기본 한국어 화자로 생성했습니다.
-- 이 저장소 코드의 라이선스는 아직 정하지 않았습니다.
+- 이 저장소의 코드(`ko_norm.py`, `scripts/`, `notebooks/`, `tests/`)는 [MIT 라이선스](LICENSE)를 따릅니다. 모델 가중치와 샘플 음성에는 위 모델 라이선스가 적용됩니다.
