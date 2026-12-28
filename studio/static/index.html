@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koon Studio</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">K</span>
+      <div>
+        <h1>Koon Studio</h1>
+        <p class="sub">한국어 AI 보이스 스튜디오</p>
+      </div>
+    </div>
+    <div class="status" id="status">캐릭터 불러오는 중…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel gallery" aria-labelledby="gallery-title">
+      <div class="panel-head">
+        <h2 id="gallery-title">캐릭터</h2>
+        <span class="count" id="voice-count"></span>
+      </div>
+      <div class="filters">
+        <input type="search" id="search" placeholder="이름이나 특징으로 찾기" aria-label="캐릭터 검색">
+        <div class="seg" role="group" aria-label="성별" data-filter="gender">
+          <button data-value="" class="on">전체</button>
+          <button data-value="male">남성</button>
+          <button data-value="female">여성</button>
+        </div>
+        <div class="seg" role="group" aria-label="출처" data-filter="group">
+          <button data-value="" class="on">전체</button>
+          <button data-value="KSS">KSS</button>
+          <button data-value="Zeroth-Korean">Zeroth</button>
+          <button data-value="XTTS 내장">내장</button>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="empty" id="no-voices" hidden>
+        <strong>등록된 캐릭터가 없어요.</strong>
+        <p><code>./studio/run.sh</code>가 캐릭터를 등록하는 중이거나 아직 등록 전이에요. 터미널에서 <code>.venv/bin/python -m studio.build_voices</code>를 실행한 뒤 새로고침해 주세요.</p>
+      </div>
+    </section>
+
+    <section class="panel script" aria-labelledby="script-title">
+      <div class="panel-head">
+        <h2 id="script-title">대본</h2>
+        <div class="toolbar">
+          <button class="btn" id="gen-all">전체 생성</button>
+          <button class="btn" id="play-all">▶ 이어 듣기</button>
+          <button class="btn primary" id="export">⬇ 내보내기</button>
+        </div>
+      </div>
+      <p class="hint">줄을 고른 뒤 왼쪽 캐릭터 카드를 누르면 그 줄의 목소리가 바뀌어요. 숫자와 영어는 자동으로 한글 발음으로 바뀝니다.</p>
+      <ol class="lines" id="lines"></ol>
+      <div class="line-actions">
+        <button class="btn ghost" id="add-line">＋ 줄 추가</button>
+        <div class="saved">
+          <button class="btn ghost" id="saved-toggle" aria-expanded="false">저장한 대사 ▾</button>
+          <div class="saved-menu" id="saved-menu" hidden>
+            <ul id="saved-list"></ul>
+            <button class="btn small" id="save-line">선택한 줄 저장하기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="line-tpl">
+    <li class="line">
+      <div class="line-top">
+        <span class="num"></span>
+        <label class="voice-pick">
+          <span class="dot"></span>
+          <select aria-label="캐릭터"></select>
+        </label>
+        <span class="state"></span>
+        <div class="line-tools">
+          <button class="icon up" title="위로" aria-label="위로">↑</button>
+          <button class="icon down" title="아래로" aria-label="아래로">↓</button>
+          <button class="icon del" title="삭제" aria-label="삭제">✕</button>
+        </div>
+      </div>
+      <textarea rows="2" maxlength="500" placeholder="대사를 입력하세요"></textarea>
+      <div class="line-bottom">
+        <span class="chars"></span>
+        <label class="knob">속도 <input type="range" class="speed" min="0.7" max="1.5" step="0.05"><output></output></label>
+        <label class="knob">자연스러움 <input type="range" class="temp" min="0.1" max="1" step="0.05"><output></output></label>
+        <button class="btn primary small gen">생성</button>
+      </div>
+      <div class="result" hidden>
+        <audio controls preload="none"></audio>
+        <a class="dl" download>⬇</a>
+        <p class="normalized"></p>
+      </div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
