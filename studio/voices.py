@@ -17,6 +17,7 @@ class Voice:
     license: str = ""
     type: str = "latent"
     sample: str = ""
+    model: str = ""  # type == "finetuned"일 때 voices/finetuned/<model>/gpt.pt
 
     def to_dict(self) -> dict:
         return asdict(self)

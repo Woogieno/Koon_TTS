@@ -48,10 +48,22 @@ class TestEngine(unittest.TestCase):
             self.engine.synthesize(self.voice, "!!!")
         self.assertEqual(self.model.texts, [])
 
-    def test_finetuned_not_supported_yet(self):
-        with self.assertRaises(NotImplementedError):
-            self.engine.synthesize(Voice(key="ft", name="x", gender="male", type="finetuned"), "안녕")
+    def test_finetuned_voice_uses_loaded_model_once(self):
+        torch.save({"gpt_cond_latent": torch.zeros(1, 2), "speaker_embedding": torch.zeros(1, 2)},
+                   self.root / "ft_v1.pt")
+        ft_model, calls = FakeModel(), []
 
+        def loader(path):
+            calls.append(path)
+            return ft_model
+
+        engine = LocalXttsEngine(self.root, model=self.model, model_loader=loader)
+        voice = Voice(key="ft_v1", name="민준", gender="male", type="finetuned", model="ko_v1")
+        engine.synthesize(voice, "안녕")
+        engine.synthesize(voice, "반가워")
+        self.assertEqual(ft_model.texts, ["안녕", "반가워"])
+        self.assertEqual(self.model.texts, [])
+        self.assertEqual(calls, [self.root / "finetuned" / "ko_v1" / "gpt.pt"])
 
 if __name__ == "__main__":
     unittest.main()

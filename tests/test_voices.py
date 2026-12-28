@@ -35,6 +35,10 @@ class TestLoadVoices(unittest.TestCase):
         voice = load_voices(self.root)["zeroth_104"]
         self.assertEqual((voice.name, voice.tags, voice.gender), ("철수", ["친근한"], "male"))
 
+    def test_finetuned_model_field(self):
+        self.write("voices.json", [dict(ENTRY, key="ft_zeroth_104", type="finetuned", model="ko_v1")])
+        self.assertEqual(load_voices(self.root)["ft_zeroth_104"].model, "ko_v1")
+
 
 class TestGender(unittest.TestCase):
     def test_estimate_gender(self):
