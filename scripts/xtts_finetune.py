@@ -16,6 +16,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")  # Kaggle T4 x2: trainer는 GPU가 여러 장이면 지정을 요구한다
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), "/kaggle/working"]
 
