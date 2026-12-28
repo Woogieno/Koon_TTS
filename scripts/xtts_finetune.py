@@ -109,7 +109,9 @@ def main():
     args = p.parse_args()
 
     out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
     work = Path(os.environ.get("FT_WORK", "/tmp/koon_ft"))
+    run_dir = work / "run"  # 체크포인트(수 GB)는 출력 폴더 밖에 둔다
     base = work / "xtts_base"
     for name in BASE_FILES:
         fetch(HF_BASE + name, base / name)
@@ -137,7 +139,7 @@ def main():
         gpt_use_masking_gt_prompt_approach=True, gpt_use_perceiver_resampler=True,
     )
     config = GPTTrainerConfig(
-        epochs=args.epochs, output_path=str(out), model_args=model_args, run_name="koon_ko", project_name="koon",
+        epochs=args.epochs, output_path=str(run_dir), model_args=model_args, run_name="koon_ko", project_name="koon",
         dashboard_logger="tensorboard", audio=XttsAudioConfig(sample_rate=22050, dvae_sample_rate=22050,
                                                               output_sample_rate=24000),
         batch_size=args.batch, batch_group_size=48, eval_batch_size=args.batch,
@@ -155,11 +157,11 @@ def main():
                                                    eval_split_size=2 if args.smoke else 0.01)
     trainer = Trainer(TrainerArgs(restore_path=None, skip_train_epoch=False, start_with_eval=False,
                                   grad_accum_steps=args.accum),
-                      config, output_path=str(out), model=model, train_samples=train_samples,
+                      config, output_path=str(run_dir), model=model, train_samples=train_samples,
                       eval_samples=eval_samples)
     trainer.fit()
 
-    ckpts = sorted(glob.glob(str(out / "**" / "*.pth"), recursive=True), key=os.path.getmtime)
+    ckpts = sorted(glob.glob(str(run_dir / "**" / "*.pth"), recursive=True), key=os.path.getmtime)
     ckpts = [c for c in ckpts if os.path.basename(c).startswith(("best_model", "checkpoint"))]
     if not ckpts:
         sys.exit("체크포인트를 찾지 못했어요")
