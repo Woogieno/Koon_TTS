@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 .DS_Store
 out/
+.superpowers/
+voices/
+studio/outputs/
+studio/lines.json

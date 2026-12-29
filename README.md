@@ -37,6 +37,42 @@ normalize("2026년 11월 29일 오후 3시 45분, 1,250원짜리 커피를 3잔 
 
 **한계**: `1번`처럼 고유어·한자어 모두 가능한 경우는 고유어(한 번)로 읽습니다. 사전에 없는 소문자 영어 단어는 그대로 둡니다(`WORDS` 사전에 추가하면 됩니다).
 
+## Koon Studio: 타입캐스트 같은 로컬 보이스 스튜디오
+
+여러 캐릭터 목소리 중에서 고르고, 대본을 줄마다 다른 목소리로 읽혀 한 파일로 내보내는 로컬 웹앱입니다. 생성은 Mac CPU에서 XTTS-v2로 하고, 입력한 대사는 외부로 나가지 않습니다.
+
+```bash
+./studio/run.sh        # 처음 한 번은 가상환경 설치와 캐릭터 등록까지 자동으로 합니다
+# → http://127.0.0.1:7860
+```
+
+- **캐릭터 갤러리**: 이름, 성별, 특징 태그, 출처로 찾고 ▶로 샘플을 들어 볼 수 있습니다.
+- **대본 편집기**
+  - 줄마다 캐릭터, 속도, 자연스러움을 정합니다. `⌘+Enter`로 그 줄을 생성합니다.
+  - 전체 생성, 이어 듣기, 한 파일로 내보내기를 지원합니다.
+- **저장한 대사**: 자주 쓰는 대사를 저장해 두고 골라 넣습니다.
+- **생성 속도**: M5 Pro CPU 기준으로 6.5초짜리 음성을 약 3.3초에 만듭니다. 첫 실행 때 모델을 불러오는 데는 1분 정도 걸립니다.
+
+**캐릭터 출처**: `python -m studio.build_voices`가 아래 화자의 녹음에서 목소리 특징을 뽑아 `voices/`에 저장합니다.
+
+| 출처 | 캐릭터 | 라이선스 |
+| --- | --- | --- |
+| [KSS](https://huggingface.co/datasets/Bingsu/KSS_Dataset) | 여성 성우 1명 | CC BY-NC-SA 4.0 |
+| [Zeroth-Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) | 한국인 화자 24명(성별은 음높이로 추정) | CC BY 4.0 |
+| XTTS-v2 내장 | 남녀 8명 | Coqui Public Model License |
+
+**학습된 목소리 (Kaggle 파인튜닝)**: KSS와 Zeroth 화자 27명의 녹음 7,358개로 XTTS-v2의 GPT를 Kaggle T4에서 2 epoch 동안 파인튜닝했습니다(3,648스텝, 평가 손실 2.43 → 2.38). 모델 하나로 KSS와 Zeroth 캐릭터 25명의 "학습됨" 버전을 만들고, 갤러리의 "학습됨" 필터로 고를 수 있습니다.
+
+```bash
+# Kaggle (GPU T4, KSS 데이터셋을 Input으로 추가): 학습된 GPT 가중치만 ft/gpt_ko.pt(약 880MB)로 내보냅니다
+python scripts/xtts_finetune.py --out /kaggle/working/ft --kss-max 4000 --zeroth-max 4000 --epochs 2 --batch 4
+# Mac: 받은 파일을 등록하면 학습된 목소리 캐릭터가 추가됩니다
+.venv/bin/python -m studio.import_finetuned --gpt ~/Downloads/gpt_ko.pt --model-id ko_v1
+```
+
+- 캐릭터 이름은 자동으로 붙입니다. `voices/overrides.json`에 `{"zeroth_104": {"name": "철수", "tags": ["친근한"]}}`처럼 쓰면 바꿀 수 있습니다.
+- 실제 사람의 목소리 데이터라서 `voices/`와 생성 결과(`studio/outputs/`)는 저장소에 올리지 않습니다. 비상업 용도로만 쓰고, 실존 인물이 한 말처럼 공개하지 마세요.
+
 ## 결과 샘플
 
 `samples/` 폴더의 wav 파일을 받아서 들어볼 수 있습니다. 문장 목록은 [`sentences.txt`](sentences.txt)에 있습니다.
@@ -60,9 +96,16 @@ normalize("2026년 11월 29일 오후 3시 45분, 1,250원짜리 커피를 3잔 
 Koon_TTS/
 ├── ko_norm.py                  # 한국어 텍스트 전처리기 (숫자·영어 → 한글 발음)
 ├── sentences.txt               # 테스트 문장 8개
+├── studio/                     # Koon Studio 로컬 웹앱
+│   ├── run.sh                  # 설치 → 캐릭터 등록 → 서버 실행
+│   ├── build_voices.py         # 공개 데이터셋 화자 → 캐릭터(목소리 특징) 등록
+│   ├── engine.py               # XTTS 생성 엔진 (문장 나누기, ko_norm 적용)
+│   ├── server.py               # FastAPI 서버 (127.0.0.1:7860)
+│   └── static/                 # 화면 (HTML/CSS/JS)
 ├── scripts/
 │   ├── melotts_gen.py          # MeloTTS 일괄 생성 (CPU)
-│   └── xtts_gen.py             # XTTS-v2 생성, 목소리 복제 (GPU)
+│   ├── xtts_gen.py             # XTTS-v2 생성, 목소리 복제 (GPU)
+│   └── xtts_voices.py          # Kaggle에서 여러 화자를 한꺼번에 복제해 비교
 ├── notebooks/
 │   ├── korean-tts-melotts.ipynb
 │   └── korean-tts-xtts.ipynb

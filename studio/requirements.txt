@@ -1,0 +1,12 @@
+torch==2.7.1
+torchaudio==2.7.1
+coqui-tts==0.28.0
+transformers>=4.57,<5
+six
+fastapi
+uvicorn
+pyarrow
+soundfile
+numpy
+pytest
+httpx
