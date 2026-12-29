@@ -61,6 +61,15 @@ normalize("2026년 11월 29일 오후 3시 45분, 1,250원짜리 커피를 3잔 
 | [Zeroth-Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) | 한국인 화자 24명(성별은 음높이로 추정) | CC BY 4.0 |
 | XTTS-v2 내장 | 남녀 8명 | Coqui Public Model License |
 
+**학습된 목소리 (Kaggle 파인튜닝)**: KSS와 Zeroth 화자 27명의 녹음 7,358개로 XTTS-v2의 GPT를 Kaggle T4에서 2 epoch 동안 파인튜닝했습니다(3,648스텝, 평가 손실 2.43 → 2.38). 모델 하나로 KSS와 Zeroth 캐릭터 25명의 "학습됨" 버전을 만들고, 갤러리의 "학습됨" 필터로 고를 수 있습니다.
+
+```bash
+# Kaggle (GPU T4, KSS 데이터셋을 Input으로 추가): 학습된 GPT 가중치만 ft/gpt_ko.pt(약 880MB)로 내보냅니다
+python scripts/xtts_finetune.py --out /kaggle/working/ft --kss-max 4000 --zeroth-max 4000 --epochs 2 --batch 4
+# Mac: 받은 파일을 등록하면 학습된 목소리 캐릭터가 추가됩니다
+.venv/bin/python -m studio.import_finetuned --gpt ~/Downloads/gpt_ko.pt --model-id ko_v1
+```
+
 - 캐릭터 이름은 자동으로 붙입니다. `voices/overrides.json`에 `{"zeroth_104": {"name": "철수", "tags": ["친근한"]}}`처럼 쓰면 바꿀 수 있습니다.
 - 실제 사람의 목소리 데이터라서 `voices/`와 생성 결과(`studio/outputs/`)는 저장소에 올리지 않습니다. 비상업 용도로만 쓰고, 실존 인물이 한 말처럼 공개하지 마세요.
 
